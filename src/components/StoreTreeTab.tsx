@@ -49,26 +49,14 @@ export const StoreTreeTab: React.FC<StoreTreeTabProps> = ({
           </span>
         </div>
 
-        {/* Big Tree + 参寿婆 */}
-        <div className="rounded-2xl bg-white/88 border-2 border-[#D4B47C]/55 p-3 flex items-center justify-around">
-          <svg width="160" height="132" viewBox="0 0 180 140" fill="none" className="animate-sway shrink-0">
-            <circle cx="90" cy="56" r="52" fill="#D5E8D4" fillOpacity="0.65" />
-            <ellipse cx="90" cy="126" rx="56" ry="10" fill="#7D6244" fillOpacity="0.28" />
-            <path d="M78 122 C82 98, 82 82, 84 62 L96 62 C98 82, 98 98, 102 122 Z" fill="#8B633C" stroke="#573B21" strokeWidth="2.2" />
-            <path d="M84 82 C70 72, 62 66, 54 62" stroke="#6E4B2B" strokeWidth="4" strokeLinecap="round" />
-            <path d="M96 80 C110 70, 118 64, 128 60" stroke="#6E4B2B" strokeWidth="4" strokeLinecap="round" />
-            <circle cx="90" cy="48" r="34" fill="#467652" stroke="#2D5236" strokeWidth="2" />
-            <circle cx="58" cy="58" r="24" fill="#588B63" stroke="#2D5236" strokeWidth="2" />
-            <circle cx="122" cy="58" r="24" fill="#588B63" stroke="#2D5236" strokeWidth="2" />
-            <circle cx="76" cy="34" r="20" fill="#6BA172" />
-            <circle cx="106" cy="36" r="18" fill="#6BA172" />
-            <rect x="48" y="70" width="9" height="22" rx="3" fill="#C62B30" stroke="#F8D98E" strokeWidth="1.2" />
-            <rect x="122" y="68" width="9" height="22" rx="3" fill="#C62B30" stroke="#F8D98E" strokeWidth="1.2" />
-            <circle cx="90" cy="24" r="5" fill="#D9363B" />
-            <circle cx="83" cy="29" r="4.5" fill="#C62B30" />
-            <circle cx="97" cy="29" r="4.5" fill="#C62B30" />
-          </svg>
-          <img src="./assets/char-shoupo.webp" alt="参寿婆" className="h-32 w-auto object-contain" />
+        {/* Big Hand-Painted Ink Banyan-Ginseng Tree + 参寿婆 */}
+        <div className="rounded-2xl bg-[#FCF8EE] border-2 border-[#D4B47C]/55 p-3 flex items-end justify-around gap-1">
+          <img
+            src="./assets/store-tree.webp"
+            alt="门店主参村头大榕树"
+            className="h-44 w-auto object-contain animate-sway drop-shadow-sm shrink-0"
+          />
+          <img src="./assets/char-shoupo.webp" alt="参寿婆" className="h-32 w-auto object-contain shrink-0" />
         </div>
 
         {/* Two GIANT Action Buttons */}

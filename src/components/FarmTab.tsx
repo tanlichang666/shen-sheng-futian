@@ -178,13 +178,13 @@ export const FarmTab: React.FC<FarmTabProps> = ({
         )}
       </section>
 
-      {/* 2. 永久个人主参田（大图清爽，一眼看主参） */}
-      <section className="relative overflow-hidden rounded-3xl border-2 border-[#C59B52]/70 shadow-md bg-[#F6EFE0]">
+      {/* 2. 永久个人主参田（大图清爽，一眼看真实水墨主参） */}
+      <section className="relative overflow-hidden rounded-3xl border-2 border-[#C59B52]/70 shadow-md bg-[#F8F2E4]">
         <div
-          className="absolute inset-0 bg-cover bg-top opacity-42 pointer-events-none"
+          className="absolute inset-0 bg-cover bg-top opacity-20 pointer-events-none"
           style={{ backgroundImage: 'url(./assets/scene-main.webp)' }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FAF5EB]/70 via-[#FAF5EB]/38 to-[#F3E7CE]/95 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FAF5EB]/82 via-[#FAF5EB]/58 to-[#F3E7CE]/96 pointer-events-none" />
 
         <div className="relative p-4">
           {/* Header: Name + Permanent Stamp + 地契 */}
@@ -231,8 +231,8 @@ export const FarmTab: React.FC<FarmTabProps> = ({
               }}
               className="relative flex flex-col items-center active:scale-95 transition"
             >
-              <GinsengPlantSvg stage={mainStage.level as 1 | 2 | 3 | 4 | 5} isMain size={126} />
-              <div className="flex gap-1 -mt-2">
+              <GinsengPlantSvg stage={mainStage.level as 1 | 2 | 3 | 4 | 5} isMain size={146} />
+              <div className="flex gap-1 -mt-1">
                 {COURTYARD_DECORS.filter((d) => state.unlockedDecors.includes(d.id)).map((decor) => (
                   <span key={decor.id} className="text-xl" title={decor.name}>
                     {decor.emoji}
@@ -366,17 +366,19 @@ export const FarmTab: React.FC<FarmTabProps> = ({
                   <span className="text-sm font-extrabold text-[#2F5F3D]">长势好</span>
                 )}
 
-                {/* Center Visual */}
+                {/* Center Visual: Real Hand-Painted Botanical Ginseng */}
                 {plot.status === 'empty' ? (
-                  <div className="my-2 flex h-16 w-full items-center justify-center rounded-xl bg-gradient-to-b from-[#9A7752] to-[#745435] text-white text-base font-extrabold shadow-inner">
+                  <div className="my-2 flex h-24 w-full items-center justify-center rounded-xl bg-gradient-to-b from-[#9A7752] to-[#745435] text-white text-base font-extrabold shadow-inner">
                     🌱 点下方播种
                   </div>
                 ) : (
-                  <GinsengPlantSvg
-                    stage={getPlotPlantStage(plot)}
-                    isPremium={plot.seedType === 'premium'}
-                    size={84}
-                  />
+                  <div className="my-1">
+                    <GinsengPlantSvg
+                      stage={getPlotPlantStage(plot)}
+                      isPremium={plot.seedType === 'premium'}
+                      size={112}
+                    />
+                  </div>
                 )}
 
                 {/* Bottom: Big Plot # + Progress */}
@@ -569,7 +571,7 @@ export const FarmTab: React.FC<FarmTabProps> = ({
                 <GinsengPlantSvg
                   stage={harvestModal.grade.tier === '仙' ? 5 : 4}
                   isPremium={harvestModal.isPremium}
-                  size={112}
+                  size={144}
                 />
               </div>
 
