@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { BLESSING_CHARACTERS, IDENTITY_LEVELS } from './data/gameData';
-import { getMainStage, useGameState, type HatchReport } from './store/useGameState';
+import { BLESSING_CHARACTERS } from './data/gameData';
+import { useGameState, type HatchReport } from './store/useGameState';
 import { WelcomeModal } from './components/WelcomeModal';
 import { FarmTab } from './components/FarmTab';
 import { StoreTreeTab } from './components/StoreTreeTab';
@@ -8,7 +8,7 @@ import { BlessingsTab } from './components/BlessingsTab';
 import { LearnTab } from './components/LearnTab';
 import { MineTab } from './components/MineTab';
 import { HatchCelebrateModal } from './components/VoiceAndModals';
-import { soundEngine } from './utils/audio';
+import { soundEngine, type VoiceClipId } from './utils/audio';
 import {
   BookOpen,
   Droplets,
@@ -35,155 +35,119 @@ export default function App() {
     setToast({ text, type, id });
     setTimeout(() => {
       setToast((cur) => (cur?.id === id ? null : cur));
-    }, 3200);
+    }, 3000);
   };
 
   const uniqueBlessings = BLESSING_CHARACTERS.filter((c) => (state.blessingCards[c.id] || 0) > 0).length;
   const readyPlotsCount = state.plots.filter((p) => p.unlocked && p.status === 'ready').length;
   const canHatchNow = state.mainHatchProgress >= 100;
   const canSynthNow = uniqueBlessings === 5;
-  const { current: mainStage } = getMainStage(state.mainNutrientTotal);
 
   const speakContextGuide = () => {
     if (!state.voiceOn) {
       game.toggleVoice();
       return;
     }
-    soundEngine.playTap();
-    if (tab === 'farm') {
-      const harvestHint =
-        readyPlotsCount > 0
-          ? `您有${readyPlotsCount}块参田已经熟透啦，点一下就能丰收！`
-          : '点下方的大按钮，用善缘露浇水松土就能帮参苗长大！';
-      const hatchHint = canHatchNow ? '您的永久主参养分也满一百啦，点金色按钮就能孵化新五福！' : '';
-      soundEngine.speak(
-        `您好呀！您的永久主参「${state.ginsengName}」现在是${mainStage.level}级${mainStage.name}，永远不会降级。现有善缘露${state.dew}滴，福气值${state.fuqi}点。${harvestHint}${hatchHint}`
-      );
-    } else if (tab === 'store') {
-      soundEngine.speak(
-        `这里是${state.storeName}的门店主参大榕树，名字叫${state.storeTotem}。布施越多大树越壮，全店会员收成加百分之三！可以点挂朱红福签和领晨钟福包哦！`
-      );
-    } else if (tab === 'blessings') {
-      soundEngine.speak(
-        `您已经集齐了${uniqueBlessings}位新五福参灵！好德是因，富贵、康宁、长寿、智慧是果。集齐五位就能一键合成参大壮，去门店免费换大礼盒和五福收藏摆件！`
-      );
-    } else if (tab === 'learn') {
-      soundEngine.speak(
-        '这里是听课问答页！点开置顶的因果规律微课，听完马上领三十滴善缘露；答对一道大字问答再领十滴善缘露！'
-      );
-    } else {
-      soundEngine.speak(
-        `这里是您的福田花坊！您有${state.fuqi}点可用福气值，可以免费生成核销码去${state.storeName}领长白山热参茶和试听课，全程不收一分钱！`
-      );
-    }
+    const map: Record<TabKey, VoiceClipId> = {
+      farm: 'guide_farm',
+      store: 'guide_store',
+      blessings: 'guide_blessings',
+      learn: 'guide_learn',
+      mine: 'guide_mine',
+    };
+    soundEngine.playClip(map[tab]);
   };
 
-  const navItems: { key: TabKey; label: string; icon: React.ReactNode; badge?: string | number }[] = [
+  const navItems: { key: TabKey; label: string; icon: React.ReactNode; badge?: string }[] = [
     {
       key: 'farm',
       label: '福田',
-      icon: <Sprout className="h-6 w-6" />,
+      icon: <Sprout className="h-7 w-7" />,
       badge: readyPlotsCount > 0 ? '熟' : undefined,
     },
     {
       key: 'store',
-      label: '门店树',
-      icon: <Trees className="h-6 w-6" />,
+      label: '门店',
+      icon: <Trees className="h-7 w-7" />,
       badge: !state.morningBellClaimed ? '福' : undefined,
     },
     {
       key: 'blessings',
       label: '五福',
-      icon: <Sparkles className="h-6 w-6" />,
+      icon: <Sparkles className="h-7 w-7" />,
       badge: canSynthNow ? '合' : canHatchNow ? '孵' : undefined,
     },
     {
       key: 'learn',
       label: '听课',
-      icon: <BookOpen className="h-6 w-6" />,
-      badge: !state.prereqDone ? '+30' : undefined,
+      icon: <BookOpen className="h-7 w-7" />,
+      badge: !state.prereqDone ? '领' : undefined,
     },
     {
       key: 'mine',
-      label: '我的',
-      icon: <Home className="h-6 w-6" />,
+      label: '领礼',
+      icon: <Home className="h-7 w-7" />,
     },
   ];
 
   return (
     <div className="min-h-screen w-full bg-[#E8DFCE] flex justify-center">
-      {/* Centered Mobile-First H5 Container (full-width on phone, sleek 460px scroll frame on PC) */}
-      <div className="relative w-full max-w-[460px] min-h-screen rice-paper-bg shadow-2xl border-x border-[#D4B47C]/45 flex flex-col">
-        {/* === TOP STICKY HEADER (适老大字 + 巨字/语音一键切换 + 资源直读) === */}
-        <header className="sticky top-0 z-30 bg-[#FAF5EB]/95 backdrop-blur-sm border-b-2 border-[#D4B47C]/50 px-3 pt-2.5 pb-2 shadow-xs">
-          {/* Row 1: Brand + Role + Elderly Quick Toggles */}
+      <div className="relative w-full max-w-[460px] min-h-screen rice-paper-bg shadow-2xl border-x border-[#D4B47C]/50 flex flex-col overflow-x-hidden">
+        {/* === 极简大字顶栏：清爽无杂字，一眼看懂 === */}
+        <header className="sticky top-0 z-30 bg-[#FAF5EB]/96 backdrop-blur-sm border-b-2 border-[#D4B47C]/60 px-2.5 pt-2.5 pb-2 shadow-xs">
+          {/* Row 1: Logo + Title + 超大字 + 语音开关 */}
           <div className="flex items-center justify-between gap-1.5">
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
               <img
                 src="./assets/logo-seal.png"
                 alt="长白山人参"
-                className="h-8 w-8 rounded-lg bg-white p-0.5 border border-[#A81F24]/25 shrink-0"
+                className="h-8 w-8 rounded-lg bg-white p-0.5 border border-[#A81F24]/30 shrink-0"
               />
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-serif-cn text-lg font-extrabold text-[#A81F24] tracking-wide truncate">
-                    参生福田
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playTap();
-                      setTab('mine');
-                    }}
-                    className="rounded-full bg-[#A81F24]/10 border border-[#A81F24]/30 px-2 py-0.5 text-[11px] font-bold text-[#A81F24] shrink-0"
-                  >
-                    {IDENTITY_LEVELS[state.identity].short}
-                  </button>
-                </div>
-              </div>
+              <span className="font-serif-cn text-xl font-extrabold text-[#A81F24] tracking-wide whitespace-nowrap">
+                参生福田
+              </span>
             </div>
 
-            {/* Elderly Toggles: 巨字模式 / 静音 */}
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={game.toggleGiantText}
-                className={`rounded-full px-2.5 py-1 text-xs font-extrabold border transition active:scale-95 whitespace-nowrap ${
+                className={`rounded-full px-2.5 py-1 text-sm font-extrabold border-2 transition active:scale-95 whitespace-nowrap ${
                   state.giantText
                     ? 'bg-[#A81F24] text-white border-[#A81F24]'
-                    : 'bg-[#FFFDF8] text-[#5C4B3B] border-[#C89D53]'
+                    : 'bg-white text-[#2B231D] border-[#C89D53]'
                 }`}
               >
-                {state.giantText ? '巨字✓' : '巨字'}
+                {state.giantText ? '超大字✓' : '超大字'}
               </button>
               <button
                 type="button"
                 onClick={game.toggleVoice}
-                aria-label="切换语音开关"
-                className={`rounded-full p-1.5 border transition active:scale-95 ${
+                aria-label="语音开关"
+                className={`rounded-full p-1.5 border-2 transition active:scale-95 ${
                   state.voiceOn
-                    ? 'bg-[#E7F1E8] text-[#2F5B3A] border-[#3F6A4A]/50'
-                    : 'bg-[#EFE6D4] text-[#857560] border-[#C8B28E]'
+                    ? 'bg-[#E7F1E8] text-[#224B2D] border-[#3F6A4A]/60'
+                    : 'bg-[#EFE6D4] text-[#7D6C5A] border-[#C8B28E]'
                 }`}
               >
-                {state.voiceOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                {state.voiceOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
               </button>
             </div>
           </div>
 
-          {/* Row 2: Resource Pills (善缘露 + 福气值) + 参小福一键语音播报 (Spacious even in 巨字 mode!) */}
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
+          {/* Row 2: 善缘露 + 福气值 + 真人语音听指引 */}
+          <div className="mt-2 flex items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1.5 min-w-0">
               <button
                 type="button"
                 onClick={() => {
                   soundEngine.playTap();
                   setTab('learn');
                 }}
-                className="flex items-center gap-1 rounded-full bg-[#E8F4FA] border border-[#6BA5C7]/55 px-2.5 py-1 text-xs font-extrabold text-[#1E5C82] active:scale-95 whitespace-nowrap"
+                className="flex items-center gap-1 rounded-full bg-[#E8F4FA] border-2 border-[#6BA5C7]/70 px-2.5 py-1 text-sm font-extrabold text-[#165277] active:scale-95 whitespace-nowrap"
               >
-                <Droplets className="h-3.5 w-3.5 text-[#2B82B8] shrink-0" />
-                <span>善缘露 {state.dew}</span>
+                <Droplets className="h-4 w-4 text-[#237AB0] shrink-0" />
+                <span>露 {state.dew}</span>
               </button>
               <button
                 type="button"
@@ -191,35 +155,34 @@ export default function App() {
                   soundEngine.playTap();
                   setTab('mine');
                 }}
-                className="flex items-center gap-1 rounded-full bg-[#FFF3DB] border border-[#D59F43]/70 px-2.5 py-1 text-xs font-extrabold text-[#9A5610] active:scale-95 whitespace-nowrap"
+                className="flex items-center gap-1 rounded-full bg-[#FFF3DB] border-2 border-[#D59F43]/80 px-2.5 py-1 text-sm font-extrabold text-[#8A4809] active:scale-95 whitespace-nowrap"
               >
-                <span>🏮 福气 {state.fuqi}</span>
+                <span>🏮 {state.fuqi}</span>
               </button>
             </div>
 
             <button
               type="button"
               onClick={speakContextGuide}
-              aria-label="参小福语音播报"
-              className="flex items-center gap-1 rounded-full bg-[#FFFDF8] border border-[#C62B30]/75 pl-0.5 pr-2.5 py-0.5 text-xs font-extrabold text-[#A81F24] shadow-xs active:scale-95 whitespace-nowrap shrink-0"
+              className="flex items-center gap-1 rounded-full bg-white border-2 border-[#C62B30] pl-1 pr-2.5 py-0.5 text-sm font-extrabold text-[#A81F24] shadow-xs active:scale-95 whitespace-nowrap shrink-0"
             >
               <img
                 src="./assets/avatar-xiaofu.webp"
                 alt="参小福"
                 className="h-6 w-6 rounded-full object-cover border border-[#D4A653]"
               />
-              <span>听播报</span>
+              <span>听指引</span>
             </button>
           </div>
         </header>
 
-        {/* === TOAST NOTIFICATION BAR === */}
+        {/* === 大字提示条 === */}
         {toast && (
-          <div className="fixed top-[104px] left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[430px] pointer-events-none">
+          <div className="fixed top-[116px] left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[430px] pointer-events-none">
             <div
-              className={`animate-unfurl rounded-2xl px-4 py-2.5 text-center text-sm font-bold shadow-lg border ${
+              className={`animate-unfurl rounded-2xl px-4 py-3 text-center text-base font-extrabold shadow-xl border-2 ${
                 toast.type === 'success'
-                  ? 'bg-[#2E5B3A] text-white border-[#82C994]'
+                  ? 'bg-[#265232] text-white border-[#82C994]'
                   : toast.type === 'warn'
                     ? 'bg-[#A81F24] text-white border-[#F7B5B7]'
                     : 'bg-[#2B231D] text-[#FFF8EB] border-[#D59F43]'
@@ -230,8 +193,8 @@ export default function App() {
           </div>
         )}
 
-        {/* === MAIN SCROLLABLE CONTENT === */}
-        <main className="flex-1 px-3 pt-3 pb-[88px]">
+        {/* === 主内容区 === */}
+        <main className="flex-1 px-3 pt-3 pb-[96px]">
           {tab === 'farm' && (
             <FarmTab
               state={state}
@@ -244,7 +207,6 @@ export default function App() {
               onGerminate={game.germinatePremiumSeed}
               onInvite={game.inviteNewFriend}
               onHelpFriend={game.helpFriend}
-              onClaimOrder={game.claimOrder}
               onClaimFullAttendance={game.claimFullAttendance}
               onRename={game.renameGinseng}
               onNotify={showNotify}
@@ -299,10 +261,10 @@ export default function App() {
           )}
         </main>
 
-        {/* === BOTTOM 5-TAB NAVIGATION BAR (适老高对比大按钮) === */}
+        {/* === 大字高对比底部五导航 === */}
         <nav
-          aria-label="主导航"
-          className="fixed bottom-0 left-1/2 -translate-x-1/2 z-40 w-full max-w-[460px] bg-[#FFFDF8]/98 backdrop-blur-md border-t-2 border-[#D4B47C]/65 px-1.5 py-1.5 shadow-[0_-4px_16px_rgba(43,35,29,0.08)]"
+          aria-label="底部导航"
+          className="fixed bottom-0 left-1/2 -translate-x-1/2 z-40 w-full max-w-[460px] bg-[#FFFDF8]/98 backdrop-blur-md border-t-2 border-[#D4B47C]/70 px-1.5 py-1.5 shadow-[0_-4px_16px_rgba(31,24,19,0.1)]"
         >
           <div className="grid grid-cols-5 gap-1">
             {navItems.map((item) => {
@@ -316,31 +278,27 @@ export default function App() {
                     setTab(item.key);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className={`relative flex flex-col items-center justify-center rounded-2xl py-1.5 transition active:scale-95 ${
-                    active
-                      ? 'bg-[#A81F24] text-white shadow-sm'
-                      : 'text-[#5C4B3B] hover:bg-[#F5ECE0]'
+                  className={`relative flex flex-col items-center justify-center rounded-2xl py-2 transition active:scale-95 ${
+                    active ? 'bg-[#A81F24] text-white shadow' : 'text-[#3E3024]'
                   }`}
                 >
                   {item.badge && !active && (
-                    <span className="absolute -top-1 right-1 rounded-full bg-[#C62B30] px-1.5 py-0.5 text-[10px] font-extrabold text-white shadow">
+                    <span className="absolute -top-1 right-1 rounded-full bg-[#C62B30] px-1.5 py-0.5 text-xs font-extrabold text-white shadow">
                       {item.badge}
                     </span>
                   )}
                   {item.icon}
-                  <span className="mt-0.5 text-xs font-extrabold">{item.label}</span>
+                  <span className="mt-0.5 text-sm font-extrabold">{item.label}</span>
                 </button>
               );
             })}
           </div>
         </nav>
 
-        {/* === FIRST-VISIT WELCOME & NAMING SCROLL === */}
         {!state.hasCompletedWelcome && (
           <WelcomeModal initialName={state.ginsengName} onStart={game.completeWelcome} />
         )}
 
-        {/* === HATCH CELEBRATION MODAL === */}
         {hatchModal && (
           <HatchCelebrateModal
             report={hatchModal}

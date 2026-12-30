@@ -15,7 +15,7 @@ import {
   type NaturalEventType,
   type SoilTier,
 } from '../data/gameData';
-import { soundEngine } from '../utils/audio';
+import { soundEngine, type VoiceClipId } from '../utils/audio';
 
 export interface PlotState {
   id: number;
@@ -121,7 +121,7 @@ export interface GameState {
   contributionLogs: { id: string; title: string; points: number; status: '已审批' | '实时入账'; time: string }[];
 }
 
-const STORAGE_KEY = 'shensheng_futian_v42_demo_v1';
+const STORAGE_KEY = 'shensheng_futian_v42_senior_v2';
 
 const EVENT_CYCLE: Exclude<NaturalEventType, null>[] = ['water', 'soil', 'weed', 'bug', 'beast', 'shade'];
 
@@ -368,7 +368,7 @@ export function useGameState() {
       hasCompletedWelcome: true,
       ginsengName: clean,
     }));
-    soundEngine.speak(`欢迎回家种福田！您的永久主参「${clean}」已经落根啦！点一下闪闪发亮的参田就能马上丰收哦！`);
+    soundEngine.playClip('start_farm');
   }, []);
 
   const renameGinseng = useCallback((name: string) => {
@@ -380,11 +380,7 @@ export function useGameState() {
 
   const toggleGiantText = useCallback(() => {
     soundEngine.playTap();
-    setState((s) => {
-      const next = !s.giantText;
-      soundEngine.speak(next ? '已切换为巨字模式，字更大更清晰！' : '已切换为标准大字模式。');
-      return { ...s, giantText: next };
-    });
+    setState((s) => ({ ...s, giantText: !s.giantText }));
   }, []);
 
   const toggleVoice = useCallback(() => {
@@ -394,7 +390,7 @@ export function useGameState() {
       if (!next) soundEngine.stopSpeech();
       else {
         soundEngine.playTap();
-        soundEngine.speak('参小福语音播报已打开，我会陪着您慢慢玩！');
+        soundEngine.playClip('guide_farm');
       }
       return { ...s, voiceOn: next };
     });
@@ -439,8 +435,8 @@ export function useGameState() {
         ...s.meritLogs.slice(0, 14),
       ],
     }));
-    soundEngine.speak('催芽成功！这粒高级参籽种下后，成熟养分加百分之五十，更容易孵出参长老！');
-    return { ok: true, msg: '高级参籽催芽成功！可直接播进空参田。' };
+    soundEngine.playClip('germinate');
+    return { ok: true, msg: '催芽成功！快去空参田播种吧。' };
   }, [state.dew, state.premiumSeedsRaw]);
 
   // Sow seed in an empty plot
@@ -472,12 +468,8 @@ export function useGameState() {
           : p
       ),
     }));
-    soundEngine.speak(
-      seedType === 'premium'
-        ? `${plotId}号田播下催芽高级参籽啦！用心自然护田，有机会结出百年金参哦！`
-        : `${plotId}号田播下长白山标准参籽啦！记得每天用善缘露浇水护田哦！`
-    );
-    return { ok: true, msg: `${plotId}号田已播种${seedType === 'premium' ? '【高级参籽】' : '【标准参籽】'}！` };
+    soundEngine.playClip(seedType === 'premium' ? 'sow_premium' : 'sow_normal');
+    return { ok: true, msg: `${plotId}号田已播好参籽！` };
   }, [state.plots, state.premiumSeedsReady]);
 
   // Care for a plot (natural farming — NO fertilizer, NO pesticide!)
@@ -495,8 +487,8 @@ export function useGameState() {
       const actualCost = isFamilyFirstFree ? 0 : ev.costDew;
 
       if (state.dew < actualCost) {
-        soundEngine.speak('善缘露不够啦！去听一节因果微课，或者帮老友护块田，马上就能领善缘露！');
-        return { ok: false, needDew: true, msg: `需要 ${actualCost} 滴善缘露，听课或互助即可领取！` };
+        soundEngine.playClip('low_dew');
+        return { ok: false, needDew: true, msg: `善缘露不够啦，去听课或帮老友就能领！` };
       }
 
       if (eventKey === 'water' || eventKey === 'shade') soundEngine.playWater();
@@ -544,11 +536,15 @@ export function useGameState() {
         };
       });
 
-      soundEngine.speak(
-        isReady
-          ? `${ev.actionName}完成！${plotId}号田的人参熟透红果啦，快点击采收！`
-          : ev.voiceLine
-      );
+      const careClipMap: Record<Exclude<NaturalEventType, null>, VoiceClipId> = {
+        water: 'care_water',
+        soil: 'care_soil',
+        weed: 'care_weed',
+        bug: 'care_bug',
+        beast: 'care_beast',
+        shade: 'care_shade',
+      };
+      soundEngine.playClip(isReady ? 'harvest' : careClipMap[eventKey]);
 
       return {
         ok: true,
@@ -587,8 +583,8 @@ export function useGameState() {
           : p
       ),
     }));
-    soundEngine.speak(isReady ? '春雨润田，这株参已经成熟待收啦！' : '春雨加速券生效，这一茬生长期缩短百分之二十！');
-    return { ok: true, msg: isReady ? '春雨润泽，人参已经成熟啦！' : '春雨润田！生长周期缩短 20%，长势喜人！' };
+    soundEngine.playClip('spring_rain');
+    return { ok: true, msg: isReady ? '春雨润田，人参熟透啦！' : '春雨润田，参苗唰唰长！' };
   }, [state.plots, state.springRainCoupons]);
 
   // Harvest a ready plot!
@@ -651,9 +647,7 @@ export function useGameState() {
       };
     });
 
-    soundEngine.speak(
-      `恭喜丰收！收获一株${grade.tier}品${grade.name}！获得${fuqiGained}福气值，同时为您的永久主参${state.ginsengName}灌注了${nutrientGained}点养分！`
-    );
+    soundEngine.playClip('harvest');
 
     return {
       plotId,
@@ -711,7 +705,7 @@ export function useGameState() {
       ],
     }));
 
-    soundEngine.speak(`喜报！您的主参孵化出了${char.rarity}级五福参灵——${char.name}，象征${char.blessing}！`);
+    soundEngine.playClip(`char_${picked}` as VoiceClipId);
     return { charId: picked, isNew, wasPity };
   }, [state.mainHatchProgress, state.pityCounter, state.blessingCards]);
 
@@ -726,8 +720,8 @@ export function useGameState() {
       fuqi: s.fuqi + char.exchangeFuqi,
       blessingCards: { ...s.blessingCards, [charId]: s.blessingCards[charId] - 1 },
     }));
-    soundEngine.speak(`多余的一张${char.name}已换成${char.exchangeFuqi}福气值，一点不浪费！`);
-    return { ok: true, msg: `已将 1 张多余「${char.name}」换为 +${char.exchangeFuqi} 福气值！` };
+    soundEngine.playClip('harvest');
+    return { ok: true, msg: `换得 +${char.exchangeFuqi} 福气值！` };
   }, [state.blessingCards]);
 
   // Synthesize 参大壮 when all 5 blessings collected (出口 B & C!)
@@ -751,8 +745,8 @@ export function useGameState() {
         ...s.meritLogs.slice(0, 14),
       ],
     }));
-    soundEngine.speak('太喜庆啦！五福齐聚，成功合成一尊稀世参大壮！可凭码到门店兑换价值八百福气的品牌大礼盒和五福收藏摆件！');
-    return { ok: true, msg: '五福齐聚！成功合成 1 尊「参大壮」，解锁 800 福气级礼盒与 IP 手办荣誉！' };
+    soundEngine.playClip('synth_dazhuang');
+    return { ok: true, msg: '五福齐聚！合出 1 尊「参大壮」！' };
   }, [state.blessingCards]);
 
   // Invite a friend -> unlock next rotation plot + 春雨加速券 + 感恩养分 + 贡献值 (严禁现金返佣!)
@@ -788,7 +782,7 @@ export function useGameState() {
     const msg = nextLocked
       ? `成功邀请亲友开荒！已解锁第 ${nextLocked.id} 块轮作田，获赠「春雨加速券×1」+ 15 感恩养分 + 20 贡献值！`
       : '成功邀请亲友开荒！获赠「春雨加速券×1」+ 15 感恩养分 + 20 贡献值！';
-    soundEngine.speak(msg);
+    soundEngine.playClip('invite_ok');
     return { ok: true, msg };
   }, [state.plots]);
 
@@ -810,8 +804,8 @@ export function useGameState() {
         ...s.meritLogs.slice(0, 14),
       ],
     }));
-    soundEngine.speak(`您帮${f.name}护好参田啦！双方都长了福气，送您六滴善缘露！`);
-    return { ok: true, msg: `帮${f.name}护田成功！双方都得积分：+6 善缘露${fuqiAdd > 0 ? `，+${fuqiAdd} 福气值` : ''}！` };
+    soundEngine.playClip('help_friend');
+    return { ok: true, msg: `帮${f.name}护田成功！+6 善缘露！` };
   }, [state.friends, state.dailyFreeFuqi]);
 
   // Complete a mini lesson
@@ -829,7 +823,7 @@ export function useGameState() {
         ...s.meritLogs.slice(0, 14),
       ],
     }));
-    soundEngine.speak(`听课明理，收获${dewReward}滴善缘露！现在可以安心回福田浇水护参啦！`);
+    soundEngine.playClip('lesson_done');
   }, [state.completedLessonIds]);
 
   // Complete a quiz question
@@ -865,7 +859,7 @@ export function useGameState() {
         ...s.meritLogs.slice(0, 14),
       ],
     }));
-    soundEngine.speak('今日晚签善行已为您记入功德录，获赠十滴善缘露！');
+    soundEngine.playClip('evening_done');
   }, [state.dailyFreeFuqi]);
 
   // Claim 5/5 Full Attendance Fortune Pouch
@@ -881,7 +875,7 @@ export function useGameState() {
       mainHatchProgress: Math.min(200, s.mainHatchProgress + 25),
       fullAttendanceClaimed: true,
     }));
-    soundEngine.speak('五步修行大圆满！领取满勤红金福包：二十五滴善缘露、二十福气值和二十五点主参养分！');
+    soundEngine.playClip('full_attend');
   }, [state.stepsDone, state.fullAttendanceClaimed]);
 
   // Claim Morning/Evening Bell Pouch (7:00 / 19:00)
@@ -894,7 +888,7 @@ export function useGameState() {
       fuqi: s.fuqi + 10,
       morningBellClaimed: true,
     }));
-    soundEngine.speak('铛——门店福田晨钟晚钟敲响啦！送您十五滴善缘露和十点福气值！');
+    soundEngine.playClip('bell_pouch');
   }, [state.morningBellClaimed]);
 
   // Hang wish tag on Store Main Tree
@@ -907,7 +901,7 @@ export function useGameState() {
       dew: s.dew + 5,
       wishTags: [{ id: `w-${Date.now()}`, author: '我（祈福会员）', text: clean }, ...s.wishTags.slice(0, 9)],
     }));
-    soundEngine.speak('您的朱红福签已经高高挂上门店大榕树啦！祝愿心想事成！');
+    soundEngine.playClip('wish_tag');
   }, []);
 
   // Join Community Charity or Ginseng Banquet (offline O2O simulation)
@@ -924,7 +918,7 @@ export function useGameState() {
           ...s.contributionLogs,
         ],
       }));
-      soundEngine.speak('感谢您参加社区公益！现场核验到账五十滴善缘露和二十五点贡献值！');
+      soundEngine.playClip('lesson_done');
     } else if (type === 'banquet' && !state.banquetJoined) {
       setState((s) => ({
         ...s,
@@ -937,7 +931,7 @@ export function useGameState() {
           ...s.contributionLogs,
         ],
       }));
-      soundEngine.speak('欢迎莅临门店人参宴！赠送一粒珍贵的高级参籽、四十滴善缘露和五十点贡献值！');
+      soundEngine.playClip('harvest');
     }
   }, [state.communityJoined, state.banquetJoined]);
 
@@ -955,7 +949,7 @@ export function useGameState() {
           ? [{ id: `c-${Date.now()}`, title: `完成福田订单：${label}`, points: contribAdd, status: '实时入账', time: nowTimeStr() }, ...s.contributionLogs]
           : s.contributionLogs,
     }));
-    soundEngine.speak(`订单完成！收获${dewAdd}滴善缘露${contribAdd > 0 ? `和${contribAdd}点贡献值` : ''}！`);
+    soundEngine.playClip('harvest');
   }, [state.ordersClaimed]);
 
   // Buy courtyard decor with 福气值 (Main Ginseng level NEVER drops!)
@@ -970,8 +964,8 @@ export function useGameState() {
       fuqi: s.fuqi - decor.costFuqi,
       unlockedDecors: [...s.unlockedDecors, decorId],
     }));
-    soundEngine.speak(`装扮成功！${decor.name}已经安放进您的水墨庭院，您的永久主参等级丝毫不降！`);
-    return { ok: true, msg: `已安放「${decor.name}」，${decor.bonusText}！` };
+    soundEngine.playClip('harvest');
+    return { ok: true, msg: `已安放「${decor.name}」！` };
   }, [state.unlockedDecors, state.fuqi]);
 
   // Redeem store gift (ZERO cash payment, generates offline store pickup voucher!)
@@ -993,8 +987,8 @@ export function useGameState() {
           ...s.redemptions,
         ],
       }));
-      soundEngine.speak(`兑换成功！您的免费领礼核销码已生成，凭码去${state.storeName}免费领取！您的主参永久等级一分都没掉哦！`);
-      return { ok: true, code, msg: `核销码 ${code} 已生成！请凭码到「${state.storeName}」免费领取。` };
+      soundEngine.playClip('redeem_ok');
+      return { ok: true, code, msg: `核销码 ${code} 已生成！` };
     },
     [state.fuqi, state.dazhuangCount, state.storeName]
   );

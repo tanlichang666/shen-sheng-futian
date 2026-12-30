@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #2B231D;
-  --ink-soft: #5C4B3B;
+  --ink: #1F1813;
+  --ink-soft: #4A3B2E;
   --paper: #FAF5EB;
   --paper-deep: #EFE7D6;
   --paper-card: #FFFDF8;
@@ -10,68 +10,69 @@
   --cinnabar-bright: #C62B30;
   --gold: #B68332;
   --gold-soft: #E8D5A8;
-  --pine: #3F6A4A;
+  --pine: #2F5F3D;
   --pine-light: #E7F1E8;
   --font-serif: "Songti SC", "STSong", "Noto Serif SC", "FangSong", "SimSun", Georgia, serif;
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Heiti SC", system-ui, -apple-system, sans-serif;
 }
 
+/* 真正为 55-75 岁长辈设计的默认大字基准 (18px 起步，高对比黑墨底字) */
 html {
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 18px;
   color: var(--ink);
   background: var(--paper-deep);
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
 }
 
+/* 「超大字模式」一键再放大，报纸标题级清晰度 */
 html.giant-mode {
-  font-size: 19.2px;
+  font-size: 20px;
 }
 
 .font-serif-cn {
   font-family: var(--font-serif);
 }
 
-/* Subtle rice paper texture via layered CSS gradients (0 KB network!) */
 .rice-paper-bg {
   background-color: #FAF5EB;
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(214, 178, 114, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 18% 10%, rgba(214, 178, 114, 0.16) 0%, transparent 45%),
     radial-gradient(circle at 82% 88%, rgba(168, 31, 36, 0.05) 0%, transparent 40%),
-    linear-gradient(180deg, rgba(255, 253, 248, 0.7) 0%, rgba(239, 231, 214, 0.55) 100%);
+    linear-gradient(180deg, rgba(255, 253, 248, 0.72) 0%, rgba(239, 231, 214, 0.52) 100%);
 }
 
 .scroll-card {
-  background: linear-gradient(180deg, #FFFDF8 0%, #FBF5E9 100%);
-  border: 1.5px solid rgba(182, 131, 50, 0.34);
-  box-shadow: 0 4px 16px rgba(68, 49, 26, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  background: linear-gradient(180deg, #FFFDF9 0%, #FBF5E9 100%);
+  border: 2px solid rgba(182, 131, 50, 0.38);
+  box-shadow: 0 4px 16px rgba(68, 49, 26, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .seal-stamp {
   background: linear-gradient(145deg, #BE262B 0%, #961A1E 100%);
   color: #FFF9EE;
-  border: 1.5px solid rgba(255, 232, 185, 0.45);
-  box-shadow: 0 2px 6px rgba(150, 26, 30, 0.3);
+  border: 1.5px solid rgba(255, 232, 185, 0.5);
+  box-shadow: 0 2px 6px rgba(150, 26, 30, 0.28);
   font-family: var(--font-serif);
 }
 
 .gold-btn {
-  background: linear-gradient(180deg, #D59F43 0%, #B47B24 100%);
+  background: linear-gradient(180deg, #D8A143 0%, #B47A20 100%);
   color: #FFFDF8;
-  box-shadow: 0 4px 12px rgba(180, 123, 36, 0.35), inset 0 1px 0 rgba(255, 244, 214, 0.5);
+  box-shadow: 0 4px 12px rgba(180, 122, 32, 0.35), inset 0 1px 0 rgba(255, 244, 214, 0.55);
 }
 
 .cinnabar-btn {
-  background: linear-gradient(180deg, #C72C31 0%, #9E1B20 100%);
+  background: linear-gradient(180deg, #CC2D32 0%, #9E1B20 100%);
   color: #FFFDF8;
-  box-shadow: 0 4px 14px rgba(158, 27, 32, 0.34), inset 0 1px 0 rgba(255, 224, 212, 0.4);
+  box-shadow: 0 4px 14px rgba(158, 27, 32, 0.34), inset 0 1px 0 rgba(255, 224, 212, 0.42);
 }
 
 .pine-btn {
-  background: linear-gradient(180deg, #4E7F5B 0%, #386243 100%);
+  background: linear-gradient(180deg, #437751 0%, #2D5A39 100%);
   color: #FFFDF8;
-  box-shadow: 0 4px 12px rgba(56, 98, 67, 0.32), inset 0 1px 0 rgba(215, 245, 222, 0.4);
+  box-shadow: 0 4px 12px rgba(45, 90, 57, 0.32), inset 0 1px 0 rgba(215, 245, 222, 0.4);
 }
 
 @keyframes gentleSway {
@@ -93,12 +94,6 @@ html.giant-mode {
 @keyframes goldenPulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(213, 159, 67, 0.55); }
   50% { box-shadow: 0 0 0 10px rgba(213, 159, 67, 0); }
-}
-
-@keyframes dropletFall {
-  0% { opacity: 0; transform: translateY(-22px) scale(0.7); }
-  30% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(18px) scale(1.1); }
 }
 
 @keyframes critterHop {
@@ -128,23 +123,10 @@ html.giant-mode {
   animation: goldenPulse 2s ease-in-out infinite;
 }
 
-.animate-droplet {
-  animation: dropletFall 0.85s ease-in forwards;
-}
-
 .animate-critter {
   animation: critterHop 1.2s ease-in-out infinite;
 }
 
 .animate-unfurl {
-  animation: unfurlIn 0.28s ease-out forwards;
-}
-
-/* Hide scrollbars cleanly for horizontal pills */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  animation: unfurlIn 0.25s ease-out forwards;
 }
