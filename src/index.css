@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #2B231D;
+  --ink-soft: #5C4B3B;
+  --paper: #FAF5EB;
+  --paper-deep: #EFE7D6;
+  --paper-card: #FFFDF8;
+  --cinnabar: #A81F24;
+  --cinnabar-bright: #C62B30;
+  --gold: #B68332;
+  --gold-soft: #E8D5A8;
+  --pine: #3F6A4A;
+  --pine-light: #E7F1E8;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "FangSong", "SimSun", Georgia, serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Heiti SC", system-ui, -apple-system, sans-serif;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  color: var(--ink);
+  background: var(--paper-deep);
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+html.giant-mode {
+  font-size: 19.2px;
+}
+
+.font-serif-cn {
+  font-family: var(--font-serif);
+}
+
+/* Subtle rice paper texture via layered CSS gradients (0 KB network!) */
+.rice-paper-bg {
+  background-color: #FAF5EB;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(214, 178, 114, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 82% 88%, rgba(168, 31, 36, 0.05) 0%, transparent 40%),
+    linear-gradient(180deg, rgba(255, 253, 248, 0.7) 0%, rgba(239, 231, 214, 0.55) 100%);
+}
+
+.scroll-card {
+  background: linear-gradient(180deg, #FFFDF8 0%, #FBF5E9 100%);
+  border: 1.5px solid rgba(182, 131, 50, 0.34);
+  box-shadow: 0 4px 16px rgba(68, 49, 26, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.seal-stamp {
+  background: linear-gradient(145deg, #BE262B 0%, #961A1E 100%);
+  color: #FFF9EE;
+  border: 1.5px solid rgba(255, 232, 185, 0.45);
+  box-shadow: 0 2px 6px rgba(150, 26, 30, 0.3);
+  font-family: var(--font-serif);
+}
+
+.gold-btn {
+  background: linear-gradient(180deg, #D59F43 0%, #B47B24 100%);
+  color: #FFFDF8;
+  box-shadow: 0 4px 12px rgba(180, 123, 36, 0.35), inset 0 1px 0 rgba(255, 244, 214, 0.5);
+}
+
+.cinnabar-btn {
+  background: linear-gradient(180deg, #C72C31 0%, #9E1B20 100%);
+  color: #FFFDF8;
+  box-shadow: 0 4px 14px rgba(158, 27, 32, 0.34), inset 0 1px 0 rgba(255, 224, 212, 0.4);
+}
+
+.pine-btn {
+  background: linear-gradient(180deg, #4E7F5B 0%, #386243 100%);
+  color: #FFFDF8;
+  box-shadow: 0 4px 12px rgba(56, 98, 67, 0.32), inset 0 1px 0 rgba(215, 245, 222, 0.4);
+}
+
+@keyframes gentleSway {
+  0%, 100% { transform: rotate(-1.5deg) translateY(0px); }
+  50% { transform: rotate(1.5deg) translateY(-3px); }
+}
+
+@keyframes floatBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes floatUpFade {
+  0% { opacity: 0; transform: translate(-50%, 8px) scale(0.85); }
+  20% { opacity: 1; transform: translate(-50%, -8px) scale(1.06); }
+  100% { opacity: 0; transform: translate(-50%, -52px) scale(1); }
+}
+
+@keyframes goldenPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(213, 159, 67, 0.55); }
+  50% { box-shadow: 0 0 0 10px rgba(213, 159, 67, 0); }
+}
+
+@keyframes dropletFall {
+  0% { opacity: 0; transform: translateY(-22px) scale(0.7); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(18px) scale(1.1); }
+}
+
+@keyframes critterHop {
+  0%, 100% { transform: translateX(0) translateY(0) rotate(-3deg); }
+  50% { transform: translateX(4px) translateY(-5px) rotate(3deg); }
+}
+
+@keyframes unfurlIn {
+  0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-sway {
+  animation: gentleSway 3.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-bob {
+  animation: floatBob 2.8s ease-in-out infinite;
+}
+
+.animate-float-up {
+  animation: floatUpFade 1.5s ease-out forwards;
+}
+
+.animate-golden-pulse {
+  animation: goldenPulse 2s ease-in-out infinite;
+}
+
+.animate-droplet {
+  animation: dropletFall 0.85s ease-in forwards;
+}
+
+.animate-critter {
+  animation: critterHop 1.2s ease-in-out infinite;
+}
+
+.animate-unfurl {
+  animation: unfurlIn 0.28s ease-out forwards;
+}
+
+/* Hide scrollbars cleanly for horizontal pills */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
