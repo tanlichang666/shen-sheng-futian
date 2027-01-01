@@ -47,16 +47,17 @@ export const BlessingsTab: React.FC<BlessingsTabProps> = ({
       {/* 1. 大字总览：集五福 · 合参大壮 */}
       <section className="scroll-card rounded-3xl p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-serif-cn text-2xl font-extrabold text-[#1F1813]">
+          <h2 className="font-serif-cn text-lg font-extrabold text-[#1F1813] whitespace-nowrap">
             🎴 五福家族 ({uniqueOwned}/5)
           </h2>
-          <span className="rounded-full bg-[#FCECEB] border border-[#C62B30]/40 px-3 py-1 text-base font-extrabold text-[#A81F24] whitespace-nowrap">
+          <span className="rounded-full bg-[#FCECEB] border border-[#C62B30]/40 px-2.5 py-0.5 text-xs font-extrabold text-[#A81F24] whitespace-nowrap shrink-0">
             参大壮 {state.dazhuangCount} 尊
           </span>
         </div>
 
-        <div className="rounded-2xl bg-[#FFF8EB] border border-[#D4A653]/60 py-2.5 px-3 text-center text-base font-extrabold text-[#5C3F19]">
-          好德为因 → 富贵 · 康宁 · 长寿 · 智慧
+        <div className="rounded-2xl bg-[#FFF8EB] border border-[#D4A653]/60 py-2 px-3 text-center text-sm font-extrabold text-[#5C3F19] leading-snug">
+          <div>好德为因</div>
+          <div className="text-[#A81F24]">富贵 · 康宁 · 长寿 · 智慧</div>
         </div>
 
         {/* Hatch or Synthesize Giant CTA */}
@@ -81,7 +82,7 @@ export const BlessingsTab: React.FC<BlessingsTabProps> = ({
             }`}
           >
             <Sparkles className="h-6 w-6" />
-            {canHatch ? '✨ 点我孵化新五福！' : `养分 ${Math.min(100, state.mainHatchProgress)}/100 · 满100可孵`}
+            {canHatch ? '✨ 点我孵化新五福！' : `养分 ${Math.min(100, state.mainHatchProgress)}/100（满100可孵）`}
           </button>
         )}
       </section>

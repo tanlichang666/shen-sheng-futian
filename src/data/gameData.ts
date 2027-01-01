@@ -6,6 +6,14 @@ export type SoilTier = 0 | 1 | 2; // 0=白土 ×1.0, 1=沃土 ×1.15, 2=黑土 �
 
 export type IdentityRole = 'fuyou' | 'fushi' | 'yuangong' | 'fudao' | 'shuanghe';
 
+export type TextScale = 'large' | 'xlarge' | 'giant';
+
+export interface SubtitleCue {
+  start: number;
+  end: number;
+  text: string;
+}
+
 export interface BlessingCharacter {
   id: BlessingId;
   name: string;
@@ -315,9 +323,19 @@ export interface MiniLesson {
   id: string;
   title: string;
   speakerId: BlessingId;
+  teacherName?: string;
+  chapterLabel?: string;
   duration: string;
+  durationSec?: number;
   dewReward: number;
   tag: string;
+  mediaType?: 'audio-clip' | 'teacher-audio' | 'video';
+  audioUrl?: string;
+  /** 预留 MP4 视频替换位：后续老师发来真实 MP4 放入 public/media/ 并填此路径即可直播 */
+  videoUrl?: string;
+  coverImg?: string;
+  stageImages?: string[];
+  subtitles?: SubtitleCue[];
   paragraphs: string[];
   summary: string;
   isPrerequisite?: boolean;
@@ -328,10 +346,23 @@ export const MINI_LESSONS: MiniLesson[] = [
     id: 'lesson-prereq',
     title: '必修前置微课：先明因果，再种福田',
     speakerId: 'zhanglao',
-    duration: '1分钟读懂',
+    teacherName: '参长老',
+    chapterLabel: '新手必修 · 因果启蒙',
+    duration: '约1分钟',
+    durationSec: 46,
     dewReward: 30,
     tag: '新手必修 · 解锁启动包',
+    mediaType: 'audio-clip',
+    audioUrl: './audio/lesson_prereq.mp3',
+    videoUrl: '', // 后续替换真实 MP4 视频只需填入 './media/prereq.mp4'
+    coverImg: './assets/scene-main.webp',
+    stageImages: ['./assets/scene-main.webp', './assets/family-banner.webp', './assets/ginseng-s5.webp'],
     isPrerequisite: true,
+    subtitles: [
+      { start: 0, end: 11, text: '「谁开荒、谁守护、谁播种、谁收获」——人生就像种一株长白山好参，急不得、假不得。' },
+      { start: 11, end: 24, text: '咱们新五福把「好德」放在第一位：好德是因，富贵、康宁、长寿、智慧都是自然结出的果。' },
+      { start: 24, end: 46, text: '护田用的「善缘露」要靠每天静心听一节微课、做一件善事、帮老友护一块田来积攒。诚心一分，福报十分！' },
+    ],
     paragraphs: [
       '「谁开荒、谁守护、谁播种、谁收获」——人生就像种一株长白山好参，急不得、假不得。',
       '咱们新五福把「好德」放在第一位：好德是因，富贵、康宁、长寿、智慧都是自然结出的果。',
@@ -340,43 +371,131 @@ export const MINI_LESSONS: MiniLesson[] = [
     summary: '完成明理发心，获赠 30 滴「善缘露」启动福包！',
   },
   {
-    id: 'lesson-2',
-    title: '缘觉老师讲福田：有恒产，才有恒心',
+    id: 'teacher-optimism',
+    title: '缘觉老师讲《道德经》：如何养成乐观心态？',
     speakerId: 'zhanglao',
-    duration: '每日一听',
-    dewReward: 10,
-    tag: '回家种田心法',
-    paragraphs: [
-      '很多长辈怕辛苦攒的分换完东西就没了。在《参生福田》，您实名领到的个人主参田是一辈子的「恒产地契」。',
-      '福气值只管放心拿去门店换热参茶、换礼盒；主参长上去的年轮和等级纹丝不动，永远为您留着这份荣光！',
+    teacherName: '缘觉老师',
+    chapterLabel: '真人原声 · 第1讲',
+    duration: '1分34秒',
+    durationSec: 94,
+    dewReward: 20,
+    tag: '缘觉老师真人原声',
+    mediaType: 'teacher-audio',
+    audioUrl: './media/teacher-optimism.mp3',
+    videoUrl: '', // 后续替换真实 MP4 视频填入 './media/teacher-optimism.mp4'
+    coverImg: './assets/scene-main.webp',
+    stageImages: ['./assets/scene-main.webp', './assets/scene-courtyard-bg.webp', './assets/family-banner.webp'],
+    subtitles: [
+      { start: 0, end: 8, text: '各位同学大家晚上好，今天继续给大家分享传统文化的智慧。' },
+      { start: 8, end: 18, text: '今天咱们接着讲《道德经》第42章的第3句话。' },
+      { start: 18, end: 27, text: '主题就是：如何做才能养成乐观的心态？' },
+      { start: 27, end: 36, text: '心态特别重要，很多时候心态都会决定成败。' },
+      { start: 36, end: 47, text: '咱们完全可以从《道德经》第42章的这句话里找到答案。' },
+      { start: 47, end: 57, text: '原文叫做：「天下之所恶，唯孤寡不穀，而王公以自名也。」' },
+      { start: 57, end: 68, text: '天下人都不喜欢孤、寡、不穀的状态，而王公偏偏以此自居。' },
+      { start: 68, end: 81, text: '孤是少助、寡是独处、不穀是不足，看似都不如意。' },
+      { start: 81, end: 94, text: '换个宽心角度看待低谷，就能把逆境化作修心养福的根基。' },
     ],
-    summary: '学完本课，领 10 滴善缘露！',
+    paragraphs: [
+      '心态特别重要，很多时候心态决定成败，做任何事情都应常怀乐观之心。',
+      '《道德经》第四十二章说：「天下之所恶，唯孤寡不穀，而王公以自名也。」',
+      '把不如意之事放平心看待，反而心宽福厚，正如咱们养长白山好参，急不得、恼不得。',
+    ],
+    summary: '听缘觉老师讲乐观心态，领 20 滴善缘露！',
   },
   {
-    id: 'lesson-3',
-    title: '五福小剧场：为什么不打农药才能长出野山参？',
-    speakerId: 'fugui',
-    duration: '长白山百科',
-    dewReward: 10,
-    tag: '五福 AI 小剧场',
-    paragraphs: [
-      '参小福问参爸爸：“爸爸，隔壁菜园都爱催肥，咱家参田怎么只松土、遮阳、摇铃赶小松鼠呀？”',
-      '参富贵笑着说：“长白山森林里的野山参，全凭腐殖黑土、山泉露水和半阴散射光慢慢养。只有干净自然的土地，才能结出珍贵的林下参和野山参！”',
-    ],
-    summary: '学完本课，领 10 滴善缘露！',
-  },
-  {
-    id: 'lesson-4',
-    title: '参寿婆茶话：只守护、不偷菜，老邻居越走越亲',
+    id: 'teacher-soft',
+    title: '缘觉老师讲《道德经》：以柔克刚的处世智慧',
     speakerId: 'shoupo',
-    duration: '利他互助',
-    dewReward: 10,
-    tag: '长寿心法',
-    paragraphs: [
-      '年轻时候玩过偷菜，半夜定闹钟提心吊胆。咱们到了享福的年纪，种田图的是心安、开心、结善缘！',
-      '每天去老姐妹的参田里顺手帮她浇浇水、捉捉虫，她开心、您也得福气，周末还能相约去门店喝杯热参茶！',
+    teacherName: '缘觉老师',
+    chapterLabel: '真人原声 · 第2讲',
+    duration: '1分56秒',
+    durationSec: 116,
+    dewReward: 20,
+    tag: '缘觉老师真人原声',
+    mediaType: 'teacher-audio',
+    audioUrl: './media/teacher-soft.mp3',
+    videoUrl: '', // 后续替换真实 MP4 视频填入 './media/teacher-soft.mp4'
+    coverImg: './assets/store-tree.webp',
+    stageImages: ['./assets/store-tree.webp', './assets/scene-main.webp', './assets/ginseng-s4.webp'],
+    subtitles: [
+      { start: 0, end: 11, text: '各位同学大家晚上好，今天继续给大家分享传统文化的智慧。' },
+      { start: 11, end: 24, text: '今天想跟大家分享：为什么「以柔克刚」才是顶级智慧？' },
+      { start: 24, end: 36, text: '咱们传统文化讲究的是阴阳调和与中庸之道。' },
+      { start: 36, end: 52, text: '日常生活里，无论处理人际关系、家庭相处还是遇到难题，很多人本能喜欢硬碰硬。' },
+      { start: 52, end: 68, text: '谈判寸步不让、教育孩子忍不住动气、伴侣遇事互相顶嘴，结果往往两败俱伤。' },
+      { start: 68, end: 86, text: '遇到挫折一头死磕到底，费时费力又伤感情，吃力不讨好。' },
+      { start: 86, end: 103, text: '其实这些例子都有共同特点：硬碰硬往往把事情越推越远。' },
+      { start: 103, end: 116, text: '就像拿拳头去打沙子，力量越大陷得越深，沙子反而散得更厉害！' },
     ],
-    summary: '学完本课，领 10 滴善缘露！',
+    paragraphs: [
+      '传统文化讲究阴阳调和与中庸之道，遇事莫要一味硬碰硬。',
+      '夫妻伴侣、亲子沟通若总是互不相让，往往费时费力、两败俱伤。',
+      '就像拿拳头去打沙子，用力越猛，沙子散得越厉害；温柔包容，反而最有力。',
+    ],
+    summary: '听缘觉老师讲以柔克刚，领 20 滴善缘露！',
+  },
+  {
+    id: 'teacher-greed',
+    title: '缘觉老师讲《道德经》：身与货孰多？知足常乐',
+    speakerId: 'kangning',
+    teacherName: '缘觉老师',
+    chapterLabel: '真人原声 · 第3讲',
+    duration: '1分42秒',
+    durationSec: 102,
+    dewReward: 20,
+    tag: '缘觉老师真人原声',
+    mediaType: 'teacher-audio',
+    audioUrl: './media/teacher-greed.mp3',
+    videoUrl: '', // 后续替换真实 MP4 视频填入 './media/teacher-greed.mp4'
+    coverImg: './assets/ginseng-s5.webp',
+    stageImages: ['./assets/ginseng-s5.webp', './assets/family-banner.webp', './assets/scene-main.webp'],
+    subtitles: [
+      { start: 0, end: 12, text: '各位同学大家晚上好，今天继续给大家分享《道德经》第44章第2句话。' },
+      { start: 12, end: 24, text: '今天想讲的主题是：为什么说做人不能太贪财？' },
+      { start: 24, end: 42, text: '现在社会节奏快、压力大，许多人奔波忙碌只为挣钱养家、还房贷车贷、过好日子。' },
+      { start: 42, end: 59, text: '努力踏实工作、争取安稳生活本身没有错，但咱们不能为名利所累。' },
+      { start: 59, end: 73, text: '《道德经》第44章只用五个字给了答案：「身与货孰多？」' },
+      { start: 73, end: 87, text: '意思是：平安身心与外在钱财，到底哪一个更重要？' },
+      { start: 87, end: 102, text: '若是丢了平平安安的自己，挣再多的钱又有什么用呢？知足才最安康！' },
+    ],
+    paragraphs: [
+      '努力生活本身没有错，但千万不能为名利所累、被贪欲牵着走。',
+      '《道德经》第四十四章灵魂拷问：「身与货孰多？」——身心安康与钱财哪个更重？',
+      '守护好平安自在的自己与家人，就是最大的福气！',
+    ],
+    summary: '听缘觉老师讲知足守福，领 20 滴善缘露！',
+  },
+  {
+    id: 'teacher-worry',
+    title: '缘觉老师讲《道德经》：如何减少生活中的烦恼？',
+    speakerId: 'fugui',
+    teacherName: '缘觉老师',
+    chapterLabel: '真人原声 · 第4讲',
+    duration: '1分58秒',
+    durationSec: 118,
+    dewReward: 20,
+    tag: '缘觉老师真人原声',
+    mediaType: 'teacher-audio',
+    audioUrl: './media/teacher-worry.mp3',
+    videoUrl: '', // 后续替换真实 MP4 视频填入 './media/teacher-worry.mp4'
+    coverImg: './assets/family-banner.webp',
+    stageImages: ['./assets/family-banner.webp', './assets/scene-courtyard-bg.webp', './assets/store-tree.webp'],
+    subtitles: [
+      { start: 0, end: 13, text: '各位同学大家晚上好，今天继续给大家讲《道德经》第44章第4句话。' },
+      { start: 13, end: 27, text: '今天的主题：如何做才能减少生活中的烦恼？' },
+      { start: 27, end: 44, text: '很多人一辈子为工作、为孩子、为琐事不停奔波，常常处在焦虑烦躁的状态。' },
+      { start: 44, end: 60, text: '咱们怎样才能少一点烦恼、多一点从容欢喜呢？' },
+      { start: 60, end: 76, text: '《道德经》这句名言您一定听过：「甚爱必大费，多藏必厚亡。」' },
+      { start: 76, end: 94, text: '过分执着迷恋某件事，必然耗费巨大心力；过分贪多囤积，反而容易招致损失。' },
+      { start: 94, end: 118, text: '学会适度放下执念、心宽不较劲，才能越活越舒坦、福田越养越旺！' },
+    ],
+    paragraphs: [
+      '很多人一辈子为琐事奔波，常处在焦虑与烦躁之中。',
+      '《道德经》言：「甚爱必大费，多藏必厚亡。」',
+      '学会放下过度执着，不跟生活较劲，心宽了，烦恼自然就少了！',
+    ],
+    summary: '听缘觉老师讲减少烦恼，领 20 滴善缘露！',
   },
 ];
 

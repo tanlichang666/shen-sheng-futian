@@ -14,6 +14,7 @@ import {
   type IdentityRole,
   type NaturalEventType,
   type SoilTier,
+  type TextScale,
 } from '../data/gameData';
 import { soundEngine, type VoiceClipId } from '../utils/audio';
 
@@ -55,9 +56,11 @@ export interface GameState {
   hasCompletedWelcome: boolean;
   ginsengName: string;
   giantText: boolean;
+  textScale: TextScale;
   voiceOn: boolean;
   slowSpeech: boolean;
   demoFastMode: boolean;
+  storeBound: boolean;
   identity: IdentityRole;
   familyDelegationOn: boolean;
 
@@ -121,7 +124,7 @@ export interface GameState {
   contributionLogs: { id: string; title: string; points: number; status: '已审批' | '实时入账'; time: string }[];
 }
 
-const STORAGE_KEY = 'shensheng_futian_v42_senior_v2';
+const STORAGE_KEY = 'shensheng_futian_v4_panoramic';
 
 const EVENT_CYCLE: Exclude<NaturalEventType, null>[] = ['water', 'soil', 'weed', 'bug', 'beast', 'shade'];
 
@@ -135,9 +138,11 @@ export function createInitialState(): GameState {
     hasCompletedWelcome: false,
     ginsengName: '安康宝',
     giantText: false,
+    textScale: 'large',
     voiceOn: true,
     slowSpeech: true,
     demoFastMode: true,
+    storeBound: true,
     identity: 'fushi',
     familyDelegationOn: false,
 
@@ -342,8 +347,10 @@ export function useGameState() {
   }, [state]);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('giant-mode', state.giantText);
-  }, [state.giantText]);
+    const scale = state.textScale || (state.giantText ? 'giant' : 'large');
+    document.documentElement.classList.toggle('xlarge-mode', scale === 'xlarge');
+    document.documentElement.classList.toggle('giant-mode', scale === 'giant');
+  }, [state.textScale, state.giantText]);
 
   useEffect(() => {
     soundEngine.voiceEnabled = state.voiceOn;
@@ -378,9 +385,27 @@ export function useGameState() {
     setState((s) => ({ ...s, ginsengName: clean }));
   }, []);
 
-  const toggleGiantText = useCallback(() => {
+  const setTextScale = useCallback((scale: TextScale) => {
     soundEngine.playTap();
-    setState((s) => ({ ...s, giantText: !s.giantText }));
+    setState((s) => ({ ...s, textScale: scale, giantText: scale === 'giant' }));
+  }, []);
+
+  const cycleTextScale = useCallback(() => {
+    soundEngine.playTap();
+    setState((s) => {
+      const cur: TextScale = s.textScale || (s.giantText ? 'giant' : 'large');
+      const next: TextScale = cur === 'large' ? 'xlarge' : cur === 'xlarge' ? 'giant' : 'large';
+      return { ...s, textScale: next, giantText: next === 'giant' };
+    });
+  }, []);
+
+  const toggleGiantText = useCallback(() => {
+    cycleTextScale();
+  }, [cycleTextScale]);
+
+  const toggleStoreBound = useCallback(() => {
+    soundEngine.playTap();
+    setState((s) => ({ ...s, storeBound: !s.storeBound }));
   }, []);
 
   const toggleVoice = useCallback(() => {
@@ -1016,6 +1041,9 @@ export function useGameState() {
     completeWelcome,
     renameGinseng,
     toggleGiantText,
+    setTextScale,
+    cycleTextScale,
+    toggleStoreBound,
     toggleVoice,
     toggleSlowSpeech,
     toggleDemoFastMode,
